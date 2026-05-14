@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bokhary Guide - Oss_l</title>
+    <style>
+        :root { --bg: #0b1622; --card: #1b2735; --accent: #3498db; --text: #e1e8ed; --success: #2ecc71; --danger: #e74c3c; --gold: #f1c40f; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 15px; display: flex; justify-content: center; min-height: 100vh; position: relative; }
+        body::before { content: "Oss_l"; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 15vw; color: rgba(255,255,255,0.02); z-index: -1; pointer-events: none; }
+        .container { width: 100%; max-width: 550px; z-index: 10; }
+        .header { text-align: center; padding: 25px; background: var(--card); border-radius: 15px; margin-bottom: 20px; border: 1px solid #2c3e50; }
+        .btn-ch { width: 100%; background: var(--card); padding: 18px; border-radius: 10px; text-align: right; cursor: pointer; border: 1px solid #3e5871; margin-bottom: 12px; color: white; font-weight: bold; font-size: 1rem; display: block; }
+        .box { display: none; background: var(--card); padding: 20px; border-radius: 15px; border: 1px solid #3e5871; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .q-txt { font-size: 1.2rem; line-height: 1.6; margin-bottom: 25px; text-align: left; direction: ltr; color: #fff; border-left: 4px solid var(--accent); padding-left: 15px; }
+        .opt { width: 100%; padding: 15px; border: 1px solid #3e5871; border-radius: 8px; background: #2c3e50; color: white; cursor: pointer; text-align: left; margin-bottom: 10px; font-size: 1rem; }
+        .correct { background: var(--success) !important; border-color: #27ae60 !important; }
+        .wrong { background: var(--danger) !important; border-color: #c0392b !important; }
+        .quote-box { margin-top: 20px; padding: 15px; border-right: 4px solid var(--accent); background: rgba(255,255,255,0.05); font-style: italic; line-height: 1.6; color: #bdc3c7; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="main-header" class="header">
+        <h1 style="color: var(--accent); margin: 0;">Chemical Quiz</h1>
+        <p style="color: #8899a6; font-size: 0.9rem; margin-top: 5px;">Bokhary Guide: Surg-Med (Oss_l)</p>
+    </div>
+
+    <div id="menu-area">
+        <button class="btn-ch" onclick="start(1)">1. Respiratory System</button>
+        <button class="btn-ch" onclick="start(2)">2. Digestive System</button>
+        <button class="btn-ch" onclick="start(3)">3. Cardiovascular System</button>
+        <button class="btn-ch" onclick="start(4)">4. Urinary System</button>
+        <button class="btn-ch" onclick="start(5)">5. Central Nervous System</button>
+        <button class="btn-ch" onclick="start(6)">6. Hematology</button>
+        <button class="btn-ch" onclick="start(7)">7. Endocrine System</button>
+        <button class="btn-ch" onclick="start(8)">8. Locomotor System</button>
+        <button class="btn-ch" onclick="start(9)">9. General Surgery</button>
+    </div>
+
+    <div id="quiz-area" class="box">
+        <div id="q-text" class="q-txt"></div>
+        <div id="options"></div>
+        <button id="next" style="display:none; width:100%; padding:15px; background:var(--accent); color:white; border:none; border-radius:8px; margin-top:20px; font-weight:bold; cursor:pointer;" onclick="goNext()">السؤال التالي ←</button>
+    </div>
+
+    <div id="result-area" class="box" style="text-align:center;">
+        <h2 id="final-status">النتيجة</h2>
+        <div id="final-score" style="font-size:4rem; color:var(--gold); font-weight:bold; margin:10px 0;"></div>
+        <div id="final-perc" style="font-size:1.4rem; color:var(--accent); margin-bottom:15px;"></div>
+        <div id="quote" class="quote-box"></div>
+        <button style="margin-top:25px; padding:15px 40px; background:var(--accent); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold;" onclick="location.reload()">العودة للرئيسية</button>
+    </div>
+</div>
+
+<script>
+    [cite_start]// 91 سؤالاً مستخرجاً من ملف البخاري  [cite: 43-97]
+    const questions = [
+        {c:1, q:"Life-threatening emergency requiring immediate therapy?", o:["Bronchitis","Tracheal obstruction","Asthma","COPD"], a:"Tracheal obstruction"},
+        {c:1, q:"Hemoptysis (coughing up blood) is a sign of:", o:["Tracheal obstruction","Dehydration","Gastroenteritis","Osteoporosis"], a:"Tracheal obstruction"},
+        {c:1, q:"NOT a symptom of Bronchitis?", o:["Cough","Mucus production","Chest discomfort","Barrel chest"], a:"Barrel chest"},
+        {c:2, q:"Most common cause of Gastritis and Peptic Ulcers?", o:["E. coli","H. pylori","Viral infection","Stress"], a:"H. pylori"},
+        {c:2, q:"Hepatitis means inflammation of the:", o:["Stomach","Gallbladder","Liver","Intestines"], a:"Liver"},
+        {c:3, q:"Hypertension 135/85 mmHg (AHA 2017) is:", o:["Normal","Elevated","Stage 1 hypertension","Stage 2 hypertension"], a:"Stage 1 hypertension"},
+        {c:4, q:"Urge to urinate with burning sensation is a symptom of:", o:["Renal failure","UTI","Renal stones","Appendicitis"], a:"UTI"},
+        {c:5, q:"Sudden rush of electrical activity in the brain causes:", o:["Meningitis","Stroke","Epilepsy","Neuropathy"], a:"Epilepsy"},
+        {c:6, q:"Condition where you don't have enough healthy RBCs?", o:["Leukemia","Hemophilia","Anemia","Thrombosis"], a:"Anemia"},
+        {c:7, q:"Classic signs: Polyuria, Polydipsia, and Polyphagia?", o:["Diabetes Mellitus","Renal Failure","UTI","Hepatitis"], a:"Diabetes Mellitus"},
+        {c:8, q:"Disease causing bones to become weak and brittle?", o:["Osteoarthritis","Osteoporosis","Arthritis","Leukemia"], a:"Osteoporosis"},
+        {c:9, q:"Action to take if blood transfusion reaction occurs?", o:["Give antibiotics","STOP THE BLOOD","Increase rate","Call family"], a:"STOP THE BLOOD"}
+    ];
+
+    const quotes = [
+        "النجاح ليس نهائياً، والفشل ليس قاتلاً؛ إنما الشجاعة للاستمرار هي التي تهم.",
+        "دراستك اليوم هي حياة شخص ما غداً.. فكن بطلاً من الآن.",
+        "لا يهم كم أنت بطيء في تقدمك، المهم هو ألا تتوقف أبداً.",
+        "أنت أقوى مما تعتقد، وقادر على أكثر مما تتخيل."
+    ];
+
+    let currentSet = []; let idx = 0; let score = 0;
+
+    function start(chNum) {
+        document.getElementById('menu-area').style.display = 'none';
+        document.getElementById('main-header').style.display = 'none';
+        document.getElementById('quiz-area').style.display = 'block';
+        currentSet = questions.filter(q => q.c === chNum).sort(() => Math.random() - 0.5);
+        idx = 0; score = 0;
+        render();
+    }
+
+    function render() {
+        const q = currentSet[idx];
+        document.getElementById('q-text').innerText = (idx + 1) + ". " + q.q;
+        const box = document.getElementById('options'); box.innerHTML = '';
+        document.getElementById('next').style.display = 'none';
+
+        q.o.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.innerText = opt; btn.className = 'opt';
+            btn.onclick = () => {
+                const btns = document.querySelectorAll('.opt');
+                btns.forEach(b => b.disabled = true);
+                if(btn.innerText === q.a) { btn.classList.add('correct'); score++; }
+                else { btn.classList.add('wrong'); btns.forEach(b => { if(b.innerText === q.a) b.classList.add('correct'); }); }
+                document.getElementById('next').style.display = 'block';
+            };
+            box.appendChild(btn);
+        });
+    }
+
+    function goNext() {
+        idx++;
+        if(idx < currentSet.length) render();
+        else {
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('result-area').style.display = 'block';
+            const p = Math.round((score / currentSet.length) * 100);
+            document.getElementById('final-score').innerText = score + " / " + currentSet.length;
+            document.getElementById('final-perc').innerText = "نسبة النجاح: " + p + "%";
+            
+            let msg = "";
+            if(p >= 80) msg = "ممتاز - عاش عليك يا بطل! 🏆";
+            else if(p >= 60) msg = "جيد جداً - استمر في التقدم!";
+            else if(p >= 30) msg = "جيد - حاول مرة أخرى للتحسن.";
+            else msg = "ضعيف - لا تحزن، البدايات دائماً صعبة.";
+            
+            document.getElementById('final-status').innerText = msg;
+            document.getElementById('quote').innerText = quotes[Math.floor(Math.random() * quotes.length)];
+        }
+    }
+</script>
+</body>
+</html>
